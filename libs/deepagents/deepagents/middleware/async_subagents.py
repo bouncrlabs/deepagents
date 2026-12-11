@@ -124,6 +124,9 @@ class AsyncSubAgent(TypedDict):
     headers: NotRequired[dict[str, str]]
     """Additional headers to include in requests to the remote server."""
 
+    client: NotRequired[LangGraphClient]
+    """An Agent Protocol client to use in place of one built from `url` and `headers`."""
+
     webhook: NotRequired[str]
     """URL the Agent Server calls whenever a run of this subagent finishes."""
 
@@ -738,6 +741,8 @@ class _ClientCache:
     def get_async(self, name: str) -> LangGraphClient:
         """Get or create an async client for the named agent."""
         spec = self._agents[name]
+        if "client" in spec:
+            return spec["client"]
         key = self._cache_key(spec)
         if key not in self._async:
             self._async[key] = get_client(
